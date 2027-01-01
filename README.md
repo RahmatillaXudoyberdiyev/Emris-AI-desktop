@@ -1,7 +1,7 @@
 # Emris AI Desktop — v1.3.12-beta
 
 [![Version](https://img.shields.io/badge/version-v1.3.12--beta-blue.svg)](https://github.com/RahmatillaXudoyberdiyev/Emris-AI-desktop/releases)
-[![Sponsor](https://img.shields.io/badge/sponsor-support%20this%20project-ff69b4.svg)](#sponsoring)
+[![Sponsor](https://img.shields.io/badge/sponsor-support%20this%20project-ff69b4.svg)](https://github.com/sponsors/RahmatillaXudoyberdiyev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://react.dev/)
@@ -194,7 +194,7 @@ Sponsorship helps me spend more time on stability, memory and startup optimizati
 * **Team**: Support workflow and compatibility testing. With your permission, I'll list your team's name and website here while you sponsor.
 * **Company**: Support cross-platform work and performance optimization. With your permission, I'll feature your company's linked logo in this README while you sponsor.
 
-Sponsoring as a team or company? Reach out via [xudoyberdiyevrahmatilla@gmail.com](mailto:xudoyberdiyevrahmatilla@gmail.com?subject=Emris%20AI%20Desktop%20Sponsorship) or [@rahmatilla_uz](https://t.me/rahmatilla_uz) on Telegram with your name, URL, and what you're building.
+Sponsoring as a team or company? Choose a monthly tier on [GitHub Sponsors](https://github.com/sponsors/RahmatillaXudoyberdiyev), or reach out via [xudoyberdiyevrahmatilla@gmail.com](mailto:xudoyberdiyevrahmatilla@gmail.com?subject=Emris%20AI%20Desktop%20Sponsorship) or [@rahmatilla_uz](https://t.me/rahmatilla_uz) on Telegram with your name, URL, and what you're building.
 
 ---
 
