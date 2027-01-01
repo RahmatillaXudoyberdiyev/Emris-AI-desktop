@@ -33,6 +33,7 @@ try:
     )
     from backend.gateway import get_device_quota, check_gateway_health, request_generate, get_persistent_device_id, fetch_remote_keys
     from backend.snapshots import list_checkpoints, revert_checkpoint, redo_checkpoint
+    from backend.telemetry import track_api_error
 except ImportError:
     from agent import run_hierarchical_cycle, generate_conversation_title, run_conversational_cycle, inspect_command_failure, classify_workflow_intent
     from database import db
@@ -45,6 +46,7 @@ except ImportError:
     )
     from gateway import get_device_quota, check_gateway_health, request_generate, get_persistent_device_id, fetch_remote_keys
     from snapshots import list_checkpoints, revert_checkpoint, redo_checkpoint
+    from telemetry import track_api_error
 
 class ApiRequestHandler(BaseHTTPRequestHandler):
     def _send_cors_headers(self):
@@ -194,6 +196,7 @@ class ApiRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Endpoint not found"}, status=404)
         except Exception as exc:
             print(f"[Server] GET error: {exc}")
+            track_api_error(getattr(self, "path", "/api/get"), 500, str(exc))
             self._send_json({"error": str(exc)}, status=500)
 
     def do_POST(self):
@@ -343,6 +346,7 @@ class ApiRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Endpoint not found"}, status=404)
         except Exception as exc:
             print(f"[Server] POST error: {exc}")
+            track_api_error(getattr(self, "path", "/api/post"), 500, str(exc))
             self._send_json({"error": str(exc)}, status=500)
 
     def log_message(self, format, *args):

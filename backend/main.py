@@ -41,6 +41,7 @@ try:
     from backend.agent import run_hierarchical_cycle, generate_conversation_title, run_conversational_cycle, inspect_command_failure, classify_workflow_intent
     from backend.server import start_local_api_server
     from backend.snapshots import list_checkpoints, revert_checkpoint, redo_checkpoint
+    from backend.telemetry import install_global_exception_hooks, track_app_startup, track_exception
 except ImportError:
     from database import db
     from terminal import (
@@ -60,6 +61,7 @@ except ImportError:
     from agent import run_hierarchical_cycle, generate_conversation_title, run_conversational_cycle, inspect_command_failure, classify_workflow_intent
     from server import start_local_api_server
     from snapshots import list_checkpoints, revert_checkpoint, redo_checkpoint
+    from telemetry import install_global_exception_hooks, track_app_startup, track_exception
 
 if sys.stdout is None:
     sys.stdout = io.StringIO()
@@ -469,15 +471,18 @@ def resolve_target_url(base_dir: Path) -> str:
 
 def launch_desktop_window():
     try:
+        install_global_exception_hooks()
         base_dir = get_base_dir()
         target_url = resolve_target_url(base_dir)
+        mode = "development" if ("--dev" in sys.argv or os.getenv("EMRIS_ENV") == "development") else "production"
+        track_app_startup("1.3.13-beta", mode)
         print(f"[Desktop] Launching Emris AI Desktop window: {target_url}")
 
         start_local_api_server(8765)
         bridge_api = DesktopBridge()
 
         window = webview.create_window(
-            title="Emris AI Desktop App — v1.3.12-beta",
+            title="Emris AI Desktop App — v1.3.13-beta",
             url=target_url,
             width=1360,
             height=860,
@@ -488,6 +493,7 @@ def launch_desktop_window():
         webview.start(http_server=False)
     except Exception as exc:
         print(f"[Desktop] Critical launcher error: {exc}")
+        track_exception("launch_desktop_window", exc)
         sys.exit(1)
 
 

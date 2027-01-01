@@ -20,6 +20,7 @@ a = Analysis(
         'backend.retrievers',
         'backend.prompt_loader',
         'backend.snapshots',
+        'backend.telemetry',
         'webview',
         'clr',
         'tkinter',

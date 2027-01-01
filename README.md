@@ -1,6 +1,6 @@
-# Emris AI Desktop — v1.3.12-beta
+# Emris AI Desktop — v1.3.13-beta
 
-[![Version](https://img.shields.io/badge/version-v1.3.12--beta-blue.svg)](https://github.com/RahmatillaXudoyberdiyev/Emris-AI-desktop/releases)
+[![Version](https://img.shields.io/badge/version-v1.3.13--beta-blue.svg)](https://github.com/RahmatillaXudoyberdiyev/Emris-AI-desktop/releases)
 [![Sponsor](https://img.shields.io/badge/sponsor-support%20this%20project-ff69b4.svg)](https://github.com/sponsors/RahmatillaXudoyberdiyev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
@@ -122,7 +122,7 @@ cd ..
 & "C:\Users\Rahmatilla\AppData\Local\Programs\Inno Setup 6\ISCC.exe" installer.iss
 ```
 
-The installer is generated at `dist/EmrisAI-Setup-v1.3.12-beta.exe`. User data and project history are stored locally in `%APPDATA%\EmrisAI\emris.db`.
+The installer is generated at `dist/EmrisAI-Setup-v1.3.13-beta.exe`. User data and project history are stored locally in `%APPDATA%\EmrisAI\emris.db`.
 
 ---
 

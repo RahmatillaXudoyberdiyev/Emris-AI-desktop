@@ -1,11 +1,17 @@
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 import uuid
 import winreg
 from pathlib import Path
+
+try:
+    from backend.telemetry import track_ai_generation, track_api_error
+except ImportError:
+    from telemetry import track_ai_generation, track_api_error
 
 
 def _load_env_file():
@@ -85,8 +91,13 @@ def get_active_credentials() -> dict:
 
 
 def fetch_remote_keys() -> dict:
-    creds = get_active_credentials()
-    return {"success": True, "keys": creds}
+    try:
+        creds = get_active_credentials()
+        return {"success": True, "keys": creds}
+    except Exception as exc:
+        print(f"[Gateway] fetch_remote_keys error: {exc}")
+        track_api_error("/api/desktop/keys", 500, str(exc))
+        return {"success": False, "error": str(exc)}
 
 
 def check_gateway_health() -> dict:
@@ -94,15 +105,21 @@ def check_gateway_health() -> dict:
 
 
 def get_device_quota() -> dict:
-    return {"unlimited": True, "remaining": 999, "limit": 999}
+    try:
+        return {"unlimited": True, "remaining": 999, "limit": 999}
+    except Exception as exc:
+        print(f"[Gateway] get_device_quota error: {exc}")
+        track_api_error("/api/desktop/quota", 500, str(exc))
+        return {"error": str(exc)}
 
 
 def generate_with_gemini_direct(prompt: str, model: str = "gemini-3.5-flash-lite", history: list = None) -> dict:
+    start_t = time.perf_counter()
+    model_name = model if model else "gemini-3.5-flash-lite"
     try:
         api_key = os.getenv("GEMINI_API_KEY", "") or os.getenv("EMRIS_DESKTOP_GEMINI_KEY", "")
         if not api_key:
             return {"success": False, "error": "No GEMINI_API_KEY configured"}
-        model_name = model if model else "gemini-3.5-flash-lite"
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         contents = []
         if history:
@@ -135,18 +152,44 @@ def generate_with_gemini_direct(prompt: str, model: str = "gemini-3.5-flash-lite
                 "completion": usage.get("candidatesTokenCount", 0)
             }
             if text:
+                track_ai_generation(
+                    model=model_name,
+                    provider="gemini",
+                    latency_ms=(time.perf_counter() - start_t) * 1000,
+                    success=True,
+                    tokens=tokens,
+                    endpoint="/api/desktop/generate",
+                )
                 return {
                     "success": True,
                     "tokens": tokens,
                     "data": {"response": text, "text": text, "tokens": tokens}
                 }
+        track_ai_generation(
+            model=model_name,
+            provider="gemini",
+            latency_ms=(time.perf_counter() - start_t) * 1000,
+            success=False,
+            endpoint="/api/desktop/generate",
+            error_msg="Empty response from Gemini",
+        )
         return {"success": False, "error": "Empty response from Gemini"}
     except Exception as exc:
         print(f"[Gateway] Gemini direct error: {exc}")
+        track_ai_generation(
+            model=model_name,
+            provider="gemini",
+            latency_ms=(time.perf_counter() - start_t) * 1000,
+            success=False,
+            endpoint="/api/desktop/generate",
+            error_msg=str(exc),
+        )
         return {"success": False, "error": str(exc)}
 
 
 def generate_with_groq_direct(prompt: str, model: str = "llama-3.3-70b-versatile", history: list = None) -> dict:
+    start_t = time.perf_counter()
+    model_name = "llama-3.3-70b-versatile"
     try:
         groq_key = os.getenv("GROQ_API_KEY", "")
         if not groq_key:
@@ -158,7 +201,7 @@ def generate_with_groq_direct(prompt: str, model: str = "llama-3.3-70b-versatile
                 msgs.append({"role": h.get("role", "user"), "content": h.get("content", "")})
         msgs.append({"role": "user", "content": prompt})
         payload = {
-            "model": "llama-3.3-70b-versatile",
+            "model": model_name,
             "messages": msgs,
             "temperature": 0.2
         }
@@ -182,14 +225,38 @@ def generate_with_groq_direct(prompt: str, model: str = "llama-3.3-70b-versatile
                 "completion": usage.get("completion_tokens", 0)
             }
             if text:
+                track_ai_generation(
+                    model=model_name,
+                    provider="groq",
+                    latency_ms=(time.perf_counter() - start_t) * 1000,
+                    success=True,
+                    tokens=tokens,
+                    endpoint="/api/desktop/generate",
+                )
                 return {
                     "success": True,
                     "tokens": tokens,
                     "data": {"response": text, "text": text, "tokens": tokens}
                 }
+        track_ai_generation(
+            model=model_name,
+            provider="groq",
+            latency_ms=(time.perf_counter() - start_t) * 1000,
+            success=False,
+            endpoint="/api/desktop/generate",
+            error_msg="Empty response from Groq",
+        )
         return {"success": False, "error": "Empty response from Groq"}
     except Exception as exc:
         print(f"[Gateway] Groq fallback error: {exc}")
+        track_ai_generation(
+            model=model_name,
+            provider="groq",
+            latency_ms=(time.perf_counter() - start_t) * 1000,
+            success=False,
+            endpoint="/api/desktop/generate",
+            error_msg=str(exc),
+        )
         return {"success": False, "error": str(exc)}
 
 
@@ -206,11 +273,12 @@ def request_generate(prompt: str, model: str = "gemini-3.5-flash-lite", history:
 
 
 def generate_with_gemini_tools(contents: list, tools: list = None, model: str = "gemini-3.5-flash-lite") -> dict:
+    start_t = time.perf_counter()
+    model_name = model if model else "gemini-3.5-flash-lite"
     try:
         api_key = os.getenv("GEMINI_API_KEY", "") or os.getenv("EMRIS_DESKTOP_GEMINI_KEY", "")
         if not api_key:
             return {"success": False, "error": "No GEMINI_API_KEY configured"}
-        model_name = model if model else "gemini-3.5-flash-lite"
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         payload = {
             "contents": contents,
@@ -228,6 +296,14 @@ def generate_with_gemini_tools(contents: list, tools: list = None, model: str = 
             data = json.loads(resp.read().decode("utf-8"))
             candidates = data.get("candidates", [])
             if not candidates:
+                track_ai_generation(
+                    model=model_name,
+                    provider="gemini",
+                    latency_ms=(time.perf_counter() - start_t) * 1000,
+                    success=False,
+                    endpoint="/api/desktop/generate_tools",
+                    error_msg="Empty candidates from Gemini",
+                )
                 return {"success": False, "error": "Empty candidates from Gemini"}
             cand = candidates[0]
             parts = cand.get("content", {}).get("parts", [])
@@ -254,6 +330,14 @@ def generate_with_gemini_tools(contents: list, tools: list = None, model: str = 
                 "prompt": usage.get("promptTokenCount", 0),
                 "completion": usage.get("candidatesTokenCount", 0)
             }
+            track_ai_generation(
+                model=model_name,
+                provider="gemini",
+                latency_ms=(time.perf_counter() - start_t) * 1000,
+                success=True,
+                tokens=tokens,
+                endpoint="/api/desktop/generate_tools",
+            )
             return {
                 "success": True,
                 "parts": parts,
@@ -265,10 +349,20 @@ def generate_with_gemini_tools(contents: list, tools: list = None, model: str = 
             }
     except Exception as exc:
         print(f"[Gateway] Gemini tools error: {exc}")
+        track_ai_generation(
+            model=model_name,
+            provider="gemini",
+            latency_ms=(time.perf_counter() - start_t) * 1000,
+            success=False,
+            endpoint="/api/desktop/generate_tools",
+            error_msg=str(exc),
+        )
         return {"success": False, "error": str(exc)}
 
 
 def generate_with_groq_tools(contents: list, tools: list = None, model: str = "llama-3.3-70b-versatile") -> dict:
+    start_t = time.perf_counter()
+    model_name = "llama-3.3-70b-versatile"
     try:
         groq_key = os.getenv("GROQ_API_KEY", "")
         if not groq_key:
@@ -364,6 +458,14 @@ def generate_with_groq_tools(contents: list, tools: list = None, model: str = "l
                 "prompt": usage.get("prompt_tokens", 0),
                 "completion": usage.get("completion_tokens", 0)
             }
+            track_ai_generation(
+                model=model_name,
+                provider="groq",
+                latency_ms=(time.perf_counter() - start_t) * 1000,
+                success=True,
+                tokens=tokens,
+                endpoint="/api/desktop/generate_tools",
+            )
             return {
                 "success": True,
                 "parts": parts,
@@ -374,6 +476,14 @@ def generate_with_groq_tools(contents: list, tools: list = None, model: str = "l
             }
     except Exception as exc:
         print(f"[Gateway] Groq tools error: {exc}")
+        track_ai_generation(
+            model=model_name,
+            provider="groq",
+            latency_ms=(time.perf_counter() - start_t) * 1000,
+            success=False,
+            endpoint="/api/desktop/generate_tools",
+            error_msg=str(exc),
+        )
         return {"success": False, "error": str(exc)}
 
 
