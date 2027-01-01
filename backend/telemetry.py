@@ -87,6 +87,15 @@ def _get_dd_config() -> tuple:
                 api_key = (db.get_setting("dd_api_key", "") or "").strip()
             except Exception:
                 api_key = ""
+        if not api_key:
+            try:
+                try:
+                    from backend._dd_build import get_key as _get_build_key
+                except ImportError:
+                    from _dd_build import get_key as _get_build_key
+                api_key = (_get_build_key() or "").strip()
+            except Exception:
+                api_key = ""
         site = (os.getenv("DD_SITE", "") or DEFAULT_DD_SITE).strip()
         service = (os.getenv("DD_SERVICE", "") or DEFAULT_DD_SERVICE).strip()
         env = (os.getenv("DD_ENV", "") or DEFAULT_DD_ENV).strip()

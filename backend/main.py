@@ -475,14 +475,14 @@ def launch_desktop_window():
         base_dir = get_base_dir()
         target_url = resolve_target_url(base_dir)
         mode = "development" if ("--dev" in sys.argv or os.getenv("EMRIS_ENV") == "development") else "production"
-        track_app_startup("1.3.13-beta", mode)
+        track_app_startup("1.3.14-beta", mode)
         print(f"[Desktop] Launching Emris AI Desktop window: {target_url}")
 
         start_local_api_server(8765)
         bridge_api = DesktopBridge()
 
         window = webview.create_window(
-            title="Emris AI Desktop App — v1.3.13-beta",
+            title="Emris AI Desktop App — v1.3.14-beta",
             url=target_url,
             width=1360,
             height=860,

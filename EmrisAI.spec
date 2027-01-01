@@ -21,6 +21,7 @@ a = Analysis(
         'backend.prompt_loader',
         'backend.snapshots',
         'backend.telemetry',
+        'backend._dd_build',
         'webview',
         'clr',
         'tkinter',
