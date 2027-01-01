@@ -45,8 +45,15 @@ jobs:
       - name: Inject Build Telemetry Config
         env:
           DD_API_KEY: ${{ secrets.DD_API_KEY }}
+        shell: python
         run: |
-          python -c "import os; k = os.getenv('DD_API_KEY', '').strip(); m = 0x5A; enc = [ord(c) ^ m for c in k]; open('backend/_dd_build.py', 'w', encoding='utf-8').write(f'def get_key():\n    return \"\".join(chr(b ^ {m}) for b in {enc})\n')"
+          import os
+          k = os.getenv("DD_API_KEY", "").strip()
+          m = 0x5A
+          enc = [ord(c) ^ m for c in k]
+          with open("backend/_dd_build.py", "w", encoding="utf-8") as f:
+              f.write("def get_key():\n")
+              f.write(f"    return ''.join(chr(b ^ {m}) for b in {enc})\n")
 
       - name: Build PyInstaller Binary Distribution
         run: |
