@@ -1,71 +1,75 @@
-# Emris AI Desktop App — v1.2 Beta
+# Emris AI Desktop — v1.3.12-beta
 
-[![Version](https://img.shields.io/badge/version-v1.2--Beta-blue.svg)](https://github.com/RahmatillaXudoyberdiyev/Emris-AI-desktop/releases)
-[![Sponsors & Backers](https://img.shields.io/badge/sponsors-become%20a%20backer-ff69b4.svg)](SPONSORS.md)
-[![Investments & Grants](https://img.shields.io/badge/investment-angel%20%26%20grants-brightgreen.svg)](SPONSORS.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-v1.3.12--beta-blue.svg)](https://github.com/RahmatillaXudoyberdiyev/Emris-AI-desktop/releases)
+[![Sponsor](https://img.shields.io/badge/sponsor-support%20this%20project-ff69b4.svg)](#sponsoring)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646cff.svg)](https://vitejs.dev/)
 
-An open-source, ultra-lightweight desktop AI workstation combining **Python** and **React.js**. Built for developer productivity, autonomous multi-agent engineering workflows, and codebase intelligence without the typical resource bloat of Electron apps.
+Emris AI Desktop is a standalone, agent-first desktop workspace for coding and knowledge work, built so you can launch, monitor, and guide AI agents locally without needing a full IDE open.
 
----
-
-## What's New in v1.2 Beta
-
-* **Hierarchical Multi-Agent Engine**:
-  * **Chief Architect**: Decomposes user goals into dynamic, structured execution plans synced directly to `plans.md`.
-  * **File Analyzer Agent**: Workspace directory mapping and Hybrid BM25/Cosine RAG code search across project repositories.
-  * **Engineer Agent**: Native tool calling with line-bounded file inspections (`read_file`), surgical string replacement (`replace_block`), and file synthesis (`create_file`) without code fence leakage.
-  * **Inspector Agent**: Autonomous diagnostics and error analysis when terminal commands exit with non-zero codes, automatically proposing auto-patches for syntax bugs or environment fixes.
-  * **CLI Agent**: Secure, user-supervised terminal command execution with integrated approval gates.
-* **Smart Virtual Environment Isolation**:
-  * Automatically detects local virtual environments (`.venv` or `venv`) in target workspaces.
-  * Pre-empts bare `python`, `pip`, `flask`, `pytest`, or `uvicorn` commands and binds them to the project's local virtual environment, preventing global Python package pollution.
-  * Intelligent dependency diagnostics: verifies whether modules are already installed in `.venv` before prompting for pip installations.
-* **Live Token Analytics**:
-  * Displays real-time token metrics (prompt, completion, and total tokens) in the response footer.
-  * Preserved across terminal command approvals, code auto-patches, and reloaded sessions.
-* **Prompt History Management**:
-  * In-line prompt editing (`Save & Resend`) and revert (`Delete`) buttons on user messages with clean conversation truncation and history re-branching.
+Built with **Python** and **React** on native OS webviews (`pywebview`), it keeps memory usage low and gives you direct control over local files, terminal commands, and project workflows.
 
 ---
 
 ## Highlights
 
-* **Ultra-Lightweight Desktop Shell (Baseline ~11 MB, Capped <= 150 MB)**: Uses native OS webviews (Microsoft Edge WebView2 on Windows via `pywebview`) instead of bundling a 150+ MB Chromium runtime, preserving a minimal footprint while supporting native codebase intelligence.
-* **Antigravity-Inspired Navigation**: Organized sidebar featuring project folder hierarchies, conversation histories, automations, and customizations.
-* **Inline Project Switcher**: Floating project selector located directly above the prompt bar for switching workspace contexts instantly.
-* **Dual Work & Chat Integration**:
-  * **Work Mode (Default)**: Dedicated desktop workspace for code tasks, file operations, and autonomous agent executions.
-  * **Chat Mode**: Quick-action gateway connecting to the [SuniyIntellekt.uz](https://suniyintellekt.uz) online platform.
-* **Instant Hot Reloading**: Powered by Vite and Python live-reload for smooth pair programming and real-time development.
+* **Lightweight Native Shell (~11 MB baseline, <= 150 MB RAM)**: Uses the native OS webview (Edge WebView2 on Windows) instead of bundling a separate browser runtime.
+* **Agent-First Workspace**: Dedicated project sidebar, conversation histories, inline project switcher, and live agent activity cards.
+* **Human-in-the-Loop Terminal**: Every shell command runs sequentially and waits for your explicit approval before execution.
+* **Local Checkpoints & History**: Snapshot-based file history lets you inspect, revert, and redo changes made during a session.
+* **Dual Work & Chat Modes**:
+  * **Work Mode (Default)**: Local workspace for code tasks, file operations, and agent execution.
+  * **Chat Mode**: Quick gateway to [suniyintellekt.uz](https://suniyintellekt.uz).
+* **Multi-Language UI**: Built-in English, Russian, and Uzbek localization.
+
+---
+
+## What's New in v1.3.12-beta
+
+* **Sequential CLI Execution & Approval Gates**:
+  * Commands are proposed one at a time and strictly require user approval before running, preventing unintended side effects.
+  * Built-in `process_manager.py` powered by `psutil` to track active background processes and stop them cleanly from the UI.
+* **Multi-Agent Task Pipeline**:
+  * **Chief Architect**: Breaks down goals into structured execution plans synced to `plans.md`.
+  * **File Analyzer**: Maps workspace directories and runs hybrid BM25, semantic vector, and Python/JS AST symbol search.
+  * **Engineer**: Inspects files with line-bounded `read_file`, applies targeted edits via `replace_block`, and creates files safely within the workspace root.
+  * **Inspector**: Diagnoses non-zero terminal exits and proposes targeted fixes.
+* **Smart Virtual Environment Isolation**:
+  * Automatically detects `.venv` or `venv` in the target project and binds `python`, `pip`, `pytest`, `flask`, and `uvicorn` commands to the local environment.
+* **Local File Snapshots**:
+  * Tracks file edits with checkpoint revert and redo support directly from the workspace drawer.
+* **Live Token Analytics & Prompt History**:
+  * Displays prompt, completion, and total token counts per response, and supports inline prompt editing (`Save & Resend`) and history branching.
 
 ---
 
 ## Tech Stack
 
-* **Frontend**: React 18, Vite, Tailwind CSS, FontAwesome 6.4, Inter & JetBrains Mono typography.
-* **Desktop Wrapper**: Python 3.10+, `pywebview` (Edge WebView2 native bridge).
-* **Intelligence Layer**: Google Gemini API (`gemini-3.5-flash-lite`) with Groq fallback (`llama-3.3-70b-versatile`).
-* **Packaging**: PyInstaller with optimized runtime hooks.
+* **Frontend**: React 18, Vite 5, Tailwind CSS, FontAwesome 6.4, Inter & JetBrains Mono.
+* **Backend & Desktop Shell**: Python 3.10+, FastAPI, Uvicorn, `pywebview` (Edge WebView2), `psutil`, `tenacity`, `watchfiles`.
+* **Gateway**: Connects to [suniyintellekt.uz](https://suniyintellekt.uz) with HMAC-SHA256 device authentication.
+* **Packaging**: PyInstaller & Inno Setup 6.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
+
 * [Node.js](https://nodejs.org/) (v18+) & `npm`
 * [Python](https://www.python.org/) (v3.10+)
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/RahmatillaXudoyberdiyev/Emris-AI-desktop.git
 cd Emris-AI-desktop
 ```
 
 ### 2. Set Up Python Environment
+
 ```bash
 python -m venv .venv
 # Windows PowerShell:
@@ -75,6 +79,7 @@ pip install -r backend/requirements.txt
 ```
 
 ### 3. Set Up React Frontend
+
 ```bash
 cd frontend
 npm install
@@ -85,7 +90,7 @@ cd ..
 
 ## Development
 
-Run the frontend dev server and desktop window simultaneously for real-time live editing:
+Run the Vite dev server and the desktop launcher in two terminals for live hot-reloading:
 
 **Terminal 1 (Vite Dev Server):**
 ```bash
@@ -98,31 +103,26 @@ npm run dev
 python backend/main.py --dev
 ```
 
-Any code changes made in `frontend/src/` will hot-reload immediately inside the open desktop window.
+Changes in `frontend/src/` hot-reload immediately inside the desktop window.
 
 ---
 
-## Building the Permanent Windows Installer (.exe)
-
-To build the standalone application distribution and compile the permanent Windows Setup wizard:
+## Building the Windows Installer (.exe)
 
 ```bash
-# 1. Compile the React production bundle
+# 1. Build the React production bundle
 cd frontend
 npm run build
 cd ..
 
-# 2. Package application bundle with PyInstaller
+# 2. Package with PyInstaller
 .\.venv\Scripts\pyinstaller.exe --clean -y EmrisAI.spec
 
-# 3. Compile permanent Windows Installer with Inno Setup
+# 3. Compile Windows Installer with Inno Setup
 & "C:\Users\Rahmatilla\AppData\Local\Programs\Inno Setup 6\ISCC.exe" installer.iss
 ```
 
-The resulting permanent installer is output to:
-`dist/EmrisAI-Setup-v1.2-Beta.exe`
-
-Running this installer permanently sets up Emris AI Desktop in Windows with Start Menu shortcuts, a Desktop shortcut, and a registered Windows uninstaller. User chat data and projects are permanently stored in `%APPDATA%\EmrisAI\emris.db`.
+The installer is generated at `dist/EmrisAI-Setup-v1.3.12-beta.exe`. User data and project history are stored locally in `%APPDATA%\EmrisAI\emris.db`.
 
 ---
 
@@ -131,81 +131,92 @@ Running this installer permanently sets up Emris AI Desktop in Windows with Star
 ```text
 Emris-AI-desktop/
 ├── .github/
-│   ├── FUNDING.yml          # GitHub Sponsors configuration
+│   ├── FUNDING.yml              # GitHub Sponsors configuration
+│   ├── SECURITY.md              # Security policy
 │   └── workflows/
-│       └── release.yml      # Automated release builder for Windows executables
+│       └── release.yml          # Automated Windows release workflow
 ├── backend/
-│   ├── main.py              # Desktop launcher & native webview bridge
-│   ├── agent.py             # Multi-agent cycle orchestration & task synthesis
-│   ├── gateway.py           # LLM gateway (Gemini API & Groq fallback)
-│   ├── terminal.py          # Process execution & virtualenv isolation
-│   ├── workspace_tools.py   # Line-bounded file read/replace/create tools
-│   ├── retrievers.py        # Hybrid BM25 & Cosine RAG search engine
-│   ├── prompts/             # Agent system prompts (Chief Architect, Engineer, Inspector)
-│   └── requirements.txt     # Python backend dependencies
+│   ├── prompts/                 # System prompts (Chief Architect, Engineer, Inspector, etc.)
+│   ├── agent.py                 # Multi-agent orchestration & tool loop
+│   ├── database.py              # Local SQLite persistence (emris.db)
+│   ├── gateway.py               # Gateway client for suniyintellekt.uz
+│   ├── main.py                  # Desktop launcher & pywebview bridge
+│   ├── process_manager.py       # Background process tracking & termination
+│   ├── prompt_loader.py         # Prompt template loader
+│   ├── requirements.txt         # Python dependencies
+│   ├── retrievers.py            # Hybrid BM25, vector & AST search
+│   ├── server.py                # Local FastAPI server
+│   ├── snapshots.py             # Local file checkpoint & revert system
+│   ├── terminal.py              # Shell execution & virtualenv isolation
+│   └── workspace_tools.py       # Workspace-jailed file tools & AST indexing
 ├── frontend/
-│   ├── public/              # Favicons and webmanifest
+│   ├── public/                  # Icons and webmanifest
 │   ├── src/
-│   │   ├── components/      # AgentActivityCard, ChatMessage, Sidebar, CenterWorkspace
-│   │   ├── hooks/           # useAgentWorkflow state machine
-│   │   ├── locales/         # English, Russian, Uzbek translations
-│   │   ├── services/        # Desktop Bridge & local API client
-│   │   ├── App.jsx          # Root application container
-│   │   └── main.jsx         # React DOM mount
-│   ├── index.html           # Main HTML shell
-│   ├── package.json         # NPM scripts and dependencies
-│   └── vite.config.js       # Vite bundler configuration
-├── GEMINI.md                # Project operational notes
-└── README.md                # Documentation & release notes
+│   │   ├── components/          # Workspace UI (Sidebar, CenterWorkspace, ChatMessage, etc.)
+│   │   ├── hooks/               # useAgentWorkflow state machine
+│   │   ├── locales/             # English, Russian, and Uzbek translations
+│   │   ├── services/            # Desktop bridge & local API client
+│   │   ├── App.jsx              # Root application container
+│   │   └── main.jsx             # React DOM mount
+│   ├── index.html               # HTML shell
+│   ├── package.json             # NPM scripts & dependencies
+│   └── vite.config.js           # Vite configuration
+├── EmrisAI.spec                 # PyInstaller spec
+├── installer.iss                # Inno Setup installer script
+├── version_info.txt             # Windows binary version metadata
+└── README.md                    # Documentation
 ```
 
 ---
 
 ## Roadmap
 
-- [x] v1.1 Beta UI layout & Antigravity sidebar
-- [x] Lightweight native desktop window integration (`pywebview`)
-- [x] Live hot-module-reload development environment
-- [x] Autonomous multi-agent execution cycle & workspace tools (v1.2 Beta)
+- [x] Lightweight native desktop window (`pywebview`)
+- [x] Live hot-module-reload development workflow
+- [x] Multi-agent execution cycle & workspace-jailed file tools
 - [x] Multi-turn conversation persistence & session caching
-- [x] Native local file inspection with surgical `replace_block`
-- [x] Automatic virtual environment isolation & command retargeting
+- [x] Automatic virtual environment isolation
+- [x] Sequential human-approved CLI execution & process manager
+- [x] Local file checkpoints (revert / redo)
 - [x] Live token usage analytics per response
 - [ ] Git version control sidecar & branch management
 - [ ] Cross-platform macOS (WebKit) and Linux packaging
 
 ---
 
-## Sponsoring & Investment
+## Sponsoring
 
-We are actively building Emris AI Desktop as an open-source, ultra-lightweight alternative to heavy AI code editors. We invite individual developers, corporate sponsors, and angel investors to help accelerate our development:
+I'm building Emris AI Desktop as a solo developer for people who want a fast, lightweight, agent-first desktop workspace without running a heavy full IDE.
 
-* **[Read Full Sponsorship & Investment Tiers (SPONSORS.md)](SPONSORS.md)**
-* **Individual Backers**: Support ongoing open-source engineering (\$5 – \$25 / mo).
-* **Corporate & Strategic Sponsors**: Feature your company logo in the README and docs, with priority issue triage and direct maintainer communication (\$100 – \$1,000+ / mo).
-* **Angel Investors & Strategic Grants**: We are actively welcoming angel investors, AI research grants, and compute partnerships. Let's discuss roadmap, equity, or strategic integration.
-* **Direct Inquiries**: [xudoyberdiyevrahmatilla@gmail.com](mailto:xudoyberdiyevrahmatilla@gmail.com?subject=Emris%20AI%20Sponsorship%20%2F%20Investment%20Inquiry) or [@rahmatilla_uz](https://t.me/rahmatilla_uz) on Telegram.
+Sponsorship helps me spend more time on stability, memory and startup optimization, testing across environments, and shipping macOS and Linux support.
+
+* **Individual**: Help support ongoing development, testing, and releases.
+* **Team**: Support workflow and compatibility testing. With your permission, I'll list your team's name and website here while you sponsor.
+* **Company**: Support cross-platform work and performance optimization. With your permission, I'll feature your company's linked logo in this README while you sponsor.
+
+Sponsoring as a team or company? Reach out via [xudoyberdiyevrahmatilla@gmail.com](mailto:xudoyberdiyevrahmatilla@gmail.com?subject=Emris%20AI%20Desktop%20Sponsorship) or [@rahmatilla_uz](https://t.me/rahmatilla_uz) on Telegram with your name, URL, and what you're building.
 
 ---
 
 ## Contributing
 
-Contributions, feature suggestions, and feedback are welcome!
-1. Fork the Project.
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`).
-3. Commit your Changes (`git commit -m "Add some AmazingFeature"`).
-4. Push to the Branch (`git push origin feature/AmazingFeature`).
+Contributions, bug reports, and feature ideas are welcome:
+
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/your-feature`).
+3. Commit your changes (`git commit -m "Add your feature"`).
+4. Push to the branch (`git push origin feature/your-feature`).
 5. Open a Pull Request.
 
 ---
 
-## Author & Credits
+## Author
 
-* **Author**: Rahmatilla Xudoyberdiyev ([Rahmatilla.uz](https://rahmatilla.uz) / [@rahmatilla_uz](https://t.me/rahmatilla_uz))
-* **Platform**: [SuniyIntellekt.uz](https://suniyintellekt.uz)
+* **Rahmatilla Xudoyberdiyev** — [rahmatilla.uz](https://rahmatilla.uz) · [@rahmatilla_uz](https://t.me/rahmatilla_uz)
+* **Platform** — [suniyintellekt.uz](https://suniyintellekt.uz)
 
 ---
 
 ## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
